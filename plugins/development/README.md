@@ -283,12 +283,10 @@ System design and architectural decisions specialist. Provides high-level design
 - ✅ Design review and recommendations
 - ✅ Technical specification writing
 
-**When to use**:
-```bash
-/agent architect "Design authentication system for multi-tenant SaaS"
-/agent architect "Evaluate microservices vs monolith for our use case"
-/agent architect "Review proposed API architecture"
-```
+**When to use** — ask Claude in plain language:
+- "Design an authentication system for multi-tenant SaaS"
+- "Evaluate microservices vs monolith for our use case"
+- "Review the proposed API architecture"
 
 ### Test Engineer (`test-engineer.md`)
 Test creation, coverage analysis, and quality assurance specialist.
@@ -307,12 +305,10 @@ Test creation, coverage analysis, and quality assurance specialist.
 - ✅ Testing best practices
 - ✅ Test quality assessment
 
-**When to use**:
-```bash
-/agent test-engineer "Create comprehensive tests for auth module"
-/agent test-engineer "Analyze test coverage and suggest improvements"
-/agent test-engineer "Design testing strategy for new feature"
-```
+**When to use** — ask Claude in plain language:
+- "Create comprehensive tests for the auth module"
+- "Analyze test coverage and suggest improvements"
+- "Design a testing strategy for the new feature"
 
 ### Code Reviewer (`code-reviewer.md`)
 Code review, documentation quality, and security audit specialist.
@@ -331,19 +327,16 @@ Code review, documentation quality, and security audit specialist.
 - ✅ Performance optimization suggestions
 - ✅ Comprehensive feedback with priorities
 
-**When to use**:
-```bash
-/agent code-reviewer "Review authentication implementation for security"
-/agent code-reviewer "Assess code quality of new payment module"
-/agent code-reviewer "Review PR #123 for merge readiness"
-```
+**When to use** — ask Claude in plain language:
+- "Review the authentication implementation for security"
+- "Assess code quality of the new payment module"
+- "Review PR #123 for merge readiness"
 
 ## Integration with Other Plugins
 
-### Core Plugin
-- Uses `/agent` for invoking development agents
+### System Plugin
 - Uses `/system:status` to show analysis and review progress
-- Uses `/performance` for execution metrics
+- Uses `/memory:performance` for execution metrics
 
 ### Workflow Plugin
 - `/analyze` used during `/explore` phase
@@ -557,11 +550,11 @@ npm test
 
 ### Example 3: Architecture Review
 ```bash
-# Get architect input
-/agent architect "Review proposed microservices architecture"
+# Ask Claude to review architecture (spawns architect agent)
+# "Review the proposed microservices architecture"
 
 # Analyze current architecture
-/analyze --with-thinking
+/development:analyze
 
 # Identify issues
 /review --systematic

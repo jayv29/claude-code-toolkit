@@ -544,13 +544,9 @@ The Development Plugin includes **optional skills** that provide deep expertise 
 
 ### Agent Not Available
 
-**Symptom**: `/agent architect` shows "Agent not found"
+**Symptom**: Asking Claude to use the architect agent results in "Agent not found"
 
-**Solution**: Verify development plugin enabled:
-```bash
-/config plugin status claude-code-development
-/config plugin enable claude-code-development
-```
+**Solution**: Verify the development plugin is installed and enabled. Agents are spawned automatically by Claude via the Agent tool when you ask for architectural analysis, code review, or test creation.
 
 ### Serena Not Working
 

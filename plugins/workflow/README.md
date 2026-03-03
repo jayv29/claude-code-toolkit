@@ -375,9 +375,9 @@ Acceptance criteria:
 - Uses `/setup` for project initialization
 - Uses `/audit` for framework compliance
 
-### Agents Plugin
-- Uses `/agent` for specialized exploration and analysis
-- Uses `/serena` for semantic code understanding
+### Development Plugin Agents
+- Claude spawns specialized agents (architect, test-engineer, code-reviewer) via Agent tool
+- Uses Serena MCP tools for semantic code understanding when available
 
 ### Development Plugin
 - `/test` runs during /ship validation
