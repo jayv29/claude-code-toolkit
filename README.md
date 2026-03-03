@@ -13,7 +13,7 @@
 
 A collection of plugins, skills, and patterns developed through 6+ months of daily Claude Code use. Copy what works, adapt to your needs.
 
-**What's included**: 28 commands, 5 agents, and 6 domain skills across 6 core plugins.
+**What's included**: 36 commands, 7 agents, and 7 domain skills across 7 core plugins.
 
 ### Design Goals
 
@@ -123,7 +123,7 @@ This toolkit implements patterns and recommendations from Anthropic's official C
 - `/workflow:explore` → `/workflow:plan` → `/workflow:next` → `/workflow:ship` workflow
 - `state.json` tracks task status across sessions (equivalent to Anthropic's `tests.json`)
 - `/transition:handoff` + `/transition:continue` for explicit context window transitions
-- TodoWrite integration for progress tracking across resets
+- `state.json` tracks task status for progress tracking across resets
 
 ### State Tracking with JSON + Unstructured Notes + Git
 
@@ -153,8 +153,8 @@ This toolkit implements patterns and recommendations from Anthropic's official C
 
 **Toolkit Implementation**:
 - **Skills** (`skills/`): Model-invoked, Claude loads when domain-relevant (RAG, Docker, SQL, etc.)
-- **Commands** (`commands/`): User-invoked via `/command` syntax
-- **Agents** (`agents/`): Claude-selected via Task tool based on task complexity
+- **Commands** (`plugins/*/commands/`): User-invoked via `/plugin:command` syntax
+- **Agents** (`plugins/*/agents/`): Claude-spawned via Agent tool based on task complexity
 - **Clear separation** between automatic (skills) and explicit (commands) invocation
 
 ### Memory Tool Patterns
@@ -186,8 +186,8 @@ This toolkit implements patterns and recommendations from Anthropic's official C
 > "Use subagents for complex tasks that benefit from specialized focus... Each agent has its own context window, custom prompt, and can have restricted tool access."
 
 **Toolkit Implementation**:
-- 5 specialized agents: `architect`, `test-engineer`, `code-reviewer`, `auditor`, `reasoning-specialist`
-- Agents invoked via Claude Code's native Task tool
+- 7 specialized agents: `architect`, `test-engineer`, `code-reviewer`, `auditor`, `reasoning-specialist`, `context-gathering`, `deck-builder`
+- Agents spawned via Claude Code's native Agent tool
 - Each agent has focused responsibility and appropriate tool permissions
 - **Pattern**: Match agent specialization to task complexity
 
@@ -212,9 +212,9 @@ This alignment validates that the patterns work—not because we followed a chec
 
 ---
 
-## Architecture: Six Plugins for Complete Workflows
+## Architecture: Seven Plugins for Complete Workflows
 
-The toolkit is organized into **six plugins**, each addressing a distinct aspect of Claude Code development:
+The toolkit is organized into **seven plugins**, each addressing a distinct aspect of Claude Code development:
 
 | Plugin | Purpose | Anthropic Pattern |
 |-----------|---------|-------------------|
@@ -224,10 +224,11 @@ The toolkit is organized into **six plugins**, each addressing a distinct aspect
 | **development** | Code operations | Subagent architecture |
 | **system** | Infrastructure | Quality gates & hooks |
 | **setup** | Project initialization | Progressive configuration |
+| **presentations** | Consulting decks | Domain adaptation |
 
-![Six Plugins for Complete Workflows](assets/visualizations/02-plugins.jpeg)
+![Seven Plugins for Complete Workflows](assets/visualizations/02-plugins.jpeg)
 
-### Why These Six Plugins?
+### Why These Seven Plugins?
 
 **Workflow** (`/workflow:*`) - The task execution lifecycle
 - Implements Anthropic's recommendation for "structured representation of the project"
@@ -236,7 +237,7 @@ The toolkit is organized into **six plugins**, each addressing a distinct aspect
 
 **Memory** (`/memory:*`) - Persistent project knowledge
 - Implements Anthropic's Memory Tool pattern: "ALWAYS VIEW YOUR MEMORY DIRECTORY BEFORE DOING ANYTHING ELSE"
-- Commands: `index`, `memory-update`, `memory-review`, `memory-gc`, `performance`
+- Commands: `index`, `memory-update`, `memory-review`, `memory-gc`, `performance`, `search`
 - Knowledge persisted in `.claude/memory/` directory
 
 **Transition** (`/transition:*`) - Context window boundaries
@@ -251,30 +252,31 @@ The toolkit is organized into **six plugins**, each addressing a distinct aspect
 
 **System** (`/system:*`) - Infrastructure and quality
 - Implements Anthropic's quality gates: "pre-commit hooks to enforce code quality"
-- Commands: `setup`, `status`, `audit`, `cleanup`
+- Commands: `status`, `audit`, `cleanup`
 - Agents: `auditor`, `reasoning-specialist`
 
 **Setup** (`/setup:*`) - Project initialization
 - Implements progressive configuration for different project types
-- Commands: `setup:python`, `setup:javascript`, `setup:existing`, `setup:user`, `setup:statusline`
+- Commands: `setup:python`, `setup:javascript`, `setup:existing`, `setup:user`, `setup:statusline`, `setup:ci`, `setup:enterprise`, `setup:hooks`, `setup:rules`, `setup:transitions`
 - Auto-detects project type and generates appropriate configuration
 
 ### Directory Structure
 
 ```
 claude-code-toolkit/
-├── plugins/               # 6 plugins (28 commands)
-│   ├── workflow/          # Task lifecycle (6 commands)
-│   ├── memory/            # Knowledge persistence (5 commands)
+├── plugins/               # 7 plugins (36 commands)
+│   ├── workflow/          # Task lifecycle (7 commands, 1 agent)
+│   ├── memory/            # Knowledge persistence (6 commands)
 │   ├── transition/        # Session boundaries (2 commands)
 │   ├── development/       # Code operations (7 commands, 3 agents)
-│   ├── system/            # Infrastructure (4 commands, 2 agents)
-│   └── setup/             # Project initialization (5 commands)
+│   ├── system/            # Infrastructure (3 commands, 2 agents)
+│   ├── setup/             # Project initialization (10 commands)
+│   └── presentations/     # Consulting decks (1 command, 1 agent)
 ├── examples/              # Domain adaptation examples
 │   ├── quant/             # Quantitative finance (3 validators)
 │   └── writing/           # Professional writing (3 skills)
-├── skills/                # Domain expertise (6 skills)
-│   ├── general-dev/       # Docker, SQL, API auth
+├── skills/                # Domain expertise (7 skills)
+│   ├── general-dev/       # Docker, SQL, API auth, compaction resilience
 │   ├── rag-implementation/
 │   ├── huggingface-transformers/
 │   └── llm-evaluation/
@@ -297,11 +299,10 @@ All commands are **stateless markdown files** that execute in the project direct
 ```
 .claude/
 ├── work/
-│   └── current/
-│       └── [work-unit]/
-│           ├── state.json              # Task tracking
-│           ├── exploration.md          # Analysis
-│           └── implementation-plan.md  # Task breakdown
+│   └── {id}/
+│       ├── state.json              # Task tracking
+│       ├── exploration.md          # Analysis
+│       └── implementation-plan.md  # Task breakdown
 ├── memory/
 │   ├── project-context.md              # Project knowledge
 │   └── lessons-learned.md              # Accumulated insights
@@ -483,7 +484,7 @@ The framework follows an `explore` → `plan` → `next` → `ship` pattern:
 # 1. Explore requirements and codebase
 /workflow:explore "add user authentication with JWT"
 
-# Creates work unit in .claude/work/current/
+# Creates work unit in .claude/work/{id}/
 # Analyzes requirements, identifies files to modify
 # Documents dependencies and integration points
 
@@ -514,7 +515,7 @@ The framework follows an `explore` → `plan` → `next` → `ship` pattern:
 
 ### Command Reference by Namespace
 
-**Workflow** - Task execution lifecycle (6 commands)
+**Workflow** - Task execution lifecycle (7 commands)
 | Command | Purpose |
 |---------|---------|
 | `/workflow:explore` | Analyze requirements, create work breakdown |
@@ -523,8 +524,9 @@ The framework follows an `explore` → `plan` → `next` → `ship` pattern:
 | `/workflow:ship` | Deliver completed work (PR, commit, deploy) |
 | `/workflow:work` | Manage work units and parallel streams |
 | `/workflow:spike` | Time-boxed exploration in isolated branch |
+| `/workflow:team` | Coordinate agent teams for parallel multi-session development |
 
-**Memory** - Persistent knowledge (5 commands)
+**Memory** - Persistent knowledge (6 commands)
 | Command | Purpose |
 |---------|---------|
 | `/memory:index` | Create persistent project understanding |
@@ -532,6 +534,7 @@ The framework follows an `explore` → `plan` → `next` → `ship` pattern:
 | `/memory:memory-review` | Display current memory state |
 | `/memory:memory-gc` | Garbage collect stale entries |
 | `/memory:performance` | View token usage and metrics |
+| `/memory:search` | Search session history for past decisions and context |
 
 **Transition** - Session boundaries (2 commands)
 | Command | Purpose |
@@ -550,15 +553,14 @@ The framework follows an `explore` → `plan` → `next` → `ship` pattern:
 | `/development:docs` | Documentation operations |
 | `/development:prepare-review` | Prepare code for external review |
 
-**System** - Infrastructure (4 commands)
+**System** - Infrastructure (3 commands)
 | Command | Purpose |
 |---------|---------|
-| `/system:setup` | Project initialization (auto-detects type) |
 | `/system:status` | Project and system health check |
 | `/system:audit` | Framework compliance validation |
 | `/system:cleanup` | Remove generated clutter |
 
-**Setup** - Project initialization (5 commands)
+**Setup** - Project initialization (10 commands)
 | Command | Purpose |
 |---------|---------|
 | `/setup:python` | Python project configuration |
@@ -566,12 +568,22 @@ The framework follows an `explore` → `plan` → `next` → `ship` pattern:
 | `/setup:existing` | Configure existing project |
 | `/setup:user` | User-level global settings |
 | `/setup:statusline` | Status line customization |
+| `/setup:ci` | Scaffold GitHub Actions workflows for Claude Code CI |
+| `/setup:enterprise` | Configure enterprise-managed Claude Code policies |
+| `/setup:hooks` | Configure Claude Code hooks for security and quality |
+| `/setup:rules` | Scaffold .claude/rules/ directory with path-scoped rules |
+| `/setup:transitions` | Add hourly session progress tracking |
+
+**Presentations** - Consulting presentations (1 command)
+| Command | Purpose |
+|---------|---------|
+| `/presentations:deck` | Generate McKinsey/Bain style consulting presentations |
 
 **Note**: For semantic code understanding, use Serena MCP directly. See [docs/mcp-setup.md](docs/mcp-setup.md) for configuration.
 
 ### Specialized Agents
 
-The framework includes 5 specialized agents that Claude Code can invoke via its native Task tool. Simply ask Claude to use an agent by name:
+The framework includes 7 specialized agents that Claude Code can spawn via its native Agent tool. Simply ask Claude to use an agent by name:
 
 **Available Agents**:
 
@@ -582,6 +594,8 @@ The framework includes 5 specialized agents that Claude Code can invoke via its 
 | `code-reviewer` | development | Code quality and security audit |
 | `auditor` | system | Infrastructure verification and compliance |
 | `reasoning-specialist` | system | Complex analysis with structured reasoning |
+| `context-gathering` | workflow | Task-specific context gathering before implementation |
+| `deck-builder` | presentations | Consulting presentation generation specialist |
 
 **Usage** - just ask Claude directly:
 ```
@@ -590,13 +604,13 @@ The framework includes 5 specialized agents that Claude Code can invoke via its 
 "Use the test-engineer agent to create tests for the user service"
 ```
 
-Claude Code's Task tool will invoke the appropriate agent. No wrapper commands needed.
+Claude Code's Agent tool will spawn the appropriate agent. No wrapper commands needed.
 
-### Domain Skills (6 Skills)
+### Domain Skills (7 Skills)
 
 Skills use **progressive disclosure** - they auto-load only when relevant to your task, providing deep domain expertise without polluting context.
 
-#### General Development Skills (3 skills)
+#### General Development Skills (4 skills)
 
 **Docker Optimization** (`docker-optimization`)
 - Multi-stage builds for 85% size reduction (800MB → 120MB)
@@ -615,6 +629,11 @@ Skills use **progressive disclosure** - they auto-load only when relevant to you
 - Decision matrix for choosing auth strategy
 - Security best practices and vulnerability prevention
 - **Triggers**: "authentication", "JWT", "OAuth", "API security", "login"
+
+**Compaction Resilience** (`compaction-resilience`)
+- Patterns for surviving context compaction in long sessions
+- State persistence, self-healing workflows, checkpoint strategies
+- **Triggers**: "compaction", "context loss", "long session", "state recovery"
 
 #### ML/AI Skills (3 skills)
 
@@ -848,7 +867,7 @@ chmod +x ~/.claude/hooks/ruff-check-hook.sh
 }
 ```
 
-**State persisted in** `.claude/work/current/[work-unit]/state.json`
+**State persisted in** `.claude/work/{id}/state.json`
 
 ### Token Optimization
 
@@ -865,7 +884,7 @@ chmod +x ~/.claude/hooks/ruff-check-hook.sh
 - **Pre-execution**: Dependency verification, environment checks
 - **During execution**: API verification (via Serena), linting, tests
 - **Post-execution**: Acceptance criteria validation, integration tests
-- **Commit time**: Conventional commit format, attribution
+- **Commit time**: Conventional commit format
 
 ### Git Safety
 
@@ -873,7 +892,6 @@ chmod +x ~/.claude/hooks/ruff-check-hook.sh
 - No `git push --force` to main/master
 - No `git commit --amend` of other developers' commits
 - Pre-commit hook validation
-- Automatic commit attribution
 
 **Commit Format**:
 ```
@@ -883,10 +901,6 @@ Implements JWT-based authentication with:
 - Token generation and validation
 - Refresh token support
 - Role-based access control
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
 ---
@@ -1150,7 +1164,7 @@ mcp__serena__find_symbol()
 - **Cleanup**: Simplified transition/continue.md (removed bloat)
 
 **v1.0.0** (2024-12)
-- Initial public release with 6 core plugins, 28 commands, 5 agents
+- Initial public release with 6 core plugins
 
 ---
 
@@ -1169,8 +1183,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ---
 
 ## Acknowledgments
-
-Built with [Claude Code](https://claude.com/claude-code) by Anthropic.
 
 Framework developed through 6+ months of production use across book authoring, quantitative research, and full-stack development projects.
 
