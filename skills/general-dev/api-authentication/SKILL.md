@@ -803,3 +803,9 @@ async def login(request: Request, username: str, password: str):
 - PyJWT: https://pyjwt.readthedocs.io/
 - Authlib: https://docs.authlib.org/
 - Passlib: https://passlib.readthedocs.io/
+
+---
+
+**Skill version:** 1.0.0
+**Last updated:** 2025-10-25
+**Maintained by:** Applied Artificial Intelligence

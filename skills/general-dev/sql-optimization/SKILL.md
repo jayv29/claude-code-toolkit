@@ -733,3 +733,9 @@ WHERE user_id = 123;
 - MySQL Workbench
 - DBeaver (multi-database)
 - explain.depesz.com (Postgres EXPLAIN visualizer)
+
+---
+
+**Skill version:** 1.0.0
+**Last updated:** 2025-10-25
+**Maintained by:** Applied Artificial Intelligence

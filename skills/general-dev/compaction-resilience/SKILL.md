@@ -169,3 +169,9 @@ ln -s /path/to/toolkit/skills/general-dev/my-skill ~/.claude/skills/my-skill
 - [ ] YAML frontmatter with `name` and `description`
 - [ ] Description is a single informative line
 - [ ] Installed to `.claude/skills/` or `~/.claude/skills/`
+
+---
+
+**Skill version:** 1.0.0
+**Last updated:** 2025-10-25
+**Maintained by:** Applied Artificial Intelligence

@@ -668,3 +668,9 @@ CMD ["uvicorn", "app:app", "--host", "0.0.0.0"]
 - Docker Hub: https://hub.docker.com/
 - Google Distroless: https://github.com/GoogleContainerTools/distroless
 - Alpine Linux: https://alpinelinux.org/
+
+---
+
+**Skill version:** 1.0.0
+**Last updated:** 2025-10-25
+**Maintained by:** Applied Artificial Intelligence
