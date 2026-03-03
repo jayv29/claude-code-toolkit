@@ -1,5 +1,5 @@
 ---
-allowed-tools: [Task, Bash, Read, Write, Edit, MultiEdit, Grep, Glob, TodoWrite, mcp__serena__find_symbol, mcp__serena__search_for_pattern, mcp__serena__get_symbols_overview, mcp__serena__find_referencing_symbols, mcp__serena__replace_symbol_body]
+allowed-tools: [Task, Bash, Read, Write, Edit, MultiEdit, Grep, Glob, mcp__serena__find_symbol, mcp__serena__search_for_pattern, mcp__serena__get_symbols_overview, mcp__serena__find_referencing_symbols, mcp__serena__replace_symbol_body]
 argument-hint: "[--task ID | --parallel [N|auto] | --preview | --status | --no-review]"
 description: "Execute next task(s) with automated review, fix, and test cycle"
 ---
