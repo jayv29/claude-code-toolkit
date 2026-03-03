@@ -1,5 +1,4 @@
 ---
-title: memory-gc
 aliases: [/memory-gc]
 description: Garbage collection for stale memory entries - identify and clean up obsolete content
 allowed-tools: [Read, Edit, Bash, Glob, Write]

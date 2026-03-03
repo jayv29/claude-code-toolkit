@@ -2,7 +2,7 @@
 
 **Production-tested plugins for structured AI-assisted development**
 
-> Enterprise plugin framework built over 6 months of production use: technical books, content production, and framework development.
+> Plugin framework built over 6+ months of production use across technical books, content production, and framework development.
 
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -10,9 +10,7 @@
 
 ## Quick Start
 
-### Installation (Company Internal)
-
-**Option 1: Marketplace Configuration (Recommended)**
+### Installation
 
 Add to any project's `.claude/settings.json`:
 
@@ -32,60 +30,39 @@ Add to any project's `.claude/settings.json`:
     "workflow@local": true,
     "development@local": true,
     "transition@local": true,
-    "memory@local": true
+    "memory@local": true,
+    "presentations@local": true
   }
 }
 ```
 
-**Option 2: Copy to Project**
-
-```bash
-# For specific project without marketplace setup
-cp -r /path/to/claude-code-toolkit/plugins/{system,workflow,memory,development} \
-  ~/my-project/.claude/plugins/
-```
+Or use `/setup:existing` to auto-generate this configuration.
 
 ### First Commands
 
 ```bash
-# Navigate to your project
 cd ~/my-project/
-
-# Initialize with setup
-/setup:python  # or /setup:javascript, /setup:existing
-
-# Start systematic workflow
-/explore "add user authentication"
-/plan
-/next
+/setup:existing                      # Initialize framework
+/explore "add user authentication"   # Analyze requirements
+/plan                                # Create task breakdown
+/next                                # Implement next task
 ```
 
 ---
 
-## What This Is
+## Plugins
 
-A collection of Claude Code plugins that enforce systematic workflows, prevent common pitfalls, and enable productive AI-assisted development. These aren't theoretical best practices—they're patterns we built solving real problems in production.
+7 plugins, 36 commands, 7 agents, 2 in-plugin skills.
 
-**Core plugins** (5):
-- **setup** - Project initialization and configuration
-- **system** - System health and maintenance
-- **workflow** - Structured task execution (explore → plan → next → ship)
-- **memory** - Context management and session handoffs
-- **development** - Code analysis, review, testing, and external review preparation
-
-**Domain plugins** (7):
-- **quant** - Quantitative finance workflows with validators
-- **ml3t-researcher** - ML research with paper search (v2.0: RAG with Qdrant)
-- **ml3t-coauthor** - Book production workflow (v1.1: writing-skills integration)
-- **reports** - Professional report generation
-- **content-marketing** - Technical B2B content production (v1.3: website copy generation)
-- **web-development** - Full-stack web development (Django + Tailwind)
-- **diagrams** - D2 diagram generation with visual design expertise
-
-**Utility plugins** (1):
-- **writing-skills** - Shared writing methodology library (10 skills)
-
-**Total**: 13 active plugins (5 core + 7 domain + 1 utility)
+| Plugin | Commands | Agents | Description |
+|--------|----------|--------|-------------|
+| **workflow** | 7 | 1 | Structured task execution: explore, plan, next, ship |
+| **development** | 7 | 3 | Code analysis, review, testing, git operations |
+| **memory** | 6 | — | Context management, session knowledge, performance tracking |
+| **transition** | 2 | — | Session handoff and continuation |
+| **system** | 3 | 2 | Framework health, auditing, cleanup |
+| **setup** | 10 | — | Project initialization and configuration |
+| **presentations** | 1 | 1 | McKinsey/Bain-style consulting deck generation |
 
 ---
 
@@ -103,20 +80,20 @@ Our plugin framework provides guardrails that work productively within these con
 
 ## Core Workflow Commands
 
-### Systematic Task Execution: /explore → /plan → /next → /ship
+### Systematic Task Execution: /explore -> /plan -> /next -> /ship
 
 **`/explore [description]`** - Systematic requirements and codebase analysis
 ```bash
 /explore "add payment processing"
-# Analyzes: requirements, current implementation, integration points, recommendations
+# Analyzes: requirements, current implementation, integration points
 # Creates: Work unit with exploration findings
 ```
 
 **`/plan [--from-requirements]`** - Create structured implementation plan with task breakdown
 ```bash
 /plan --from-requirements
-# Creates: Ordered tasks with dependencies, state tracking, progress monitoring
-# Output: implementation-plan.md with 5-15 tasks
+# Creates: Ordered tasks with dependencies, state tracking
+# Output: implementation-plan.md + state.json
 ```
 
 **`/next [--task TASK-ID] [--parallel N]`** - Execute next task from plan
@@ -126,11 +103,11 @@ Our plugin framework provides guardrails that work productively within these con
 /next --parallel 3       # Execute 3 tasks in parallel
 ```
 
-**`/ship [--commit|--pr|--deploy]`** - Deliver completed work with validation
+**`/ship`** - Deliver completed work with validation
 ```bash
-/ship --pr
+/ship
 # Validates: All tasks complete, tests passing, documentation current
-# Creates: Pull request with comprehensive summary
+# Creates: COMPLETION_SUMMARY.md
 ```
 
 ### Work Unit Management
@@ -142,28 +119,21 @@ Our plugin framework provides guardrails that work productively within these con
 /work switch 2025-11-15_01_feature_name  # Switch to different work unit
 ```
 
-**Work units** are organized as: `.claude/work/YYYY-MM-DD_NN_description/`
-- Date-based chronological ordering
-- No lost counters
-- Simple flat structure
+Work units are organized as `.claude/work/YYYY-MM-DD_NN_description/`.
 
 ---
 
 ## Memory & Context Management
-
-### Critical Context Commands
 
 **`/handoff`** - Create session handoff **before context limits**
 ```bash
 /handoff
 # When to use: At 70% perceived usage (~85% actual)
 # Creates: .claude/transitions/YYYY-MM-DD/HHMMSS.md
-# Preserves: Active work, decisions, next steps, current task state
 ```
 
 **`/continue [transition-file]`** - Resume from most recent handoff
 ```bash
-# After /clear:
 continue
 # Or explicitly:
 continue from .claude/transitions/2025-11-15/223452.md
@@ -172,109 +142,34 @@ continue from .claude/transitions/2025-11-15/223452.md
 **`/index [--update] [focus_area]`** - Create persistent project knowledge base
 ```bash
 /index
-# Analyzes: Project structure, patterns, conventions
-# Generates: Memory files in .claude/memory/ loaded via @import
+# Generates: Memory files in .claude/memory/
 ```
 
-**CRITICAL**: `/handoff` at 70% perceived usage prevents quality degradation. Context perception error means "64% shown" = "92% actual". By the time you notice quality issues, hallucinations have already entered output.
+**CRITICAL**: Handoff at 70% perceived usage. Context perception error means "64% shown" = "92% actual". By the time you notice quality issues, hallucinations have already entered output.
 
 ---
 
 ## Development Commands
 
 **`/analyze [focus_area] [--semantic]`** - Deep codebase analysis
-```bash
-/analyze app/services/ --semantic
-# With Serena MCP: Semantic code understanding, 70-90% token reduction
-# Without MCP: Standard file reading and grep search
-```
-
-**`/review [file/directory] [--systematic] [--semantic]`** - Code review with quality checks
-```bash
-/review app/services/payment.py --systematic
-# Checks: Bugs, design flaws, dead code, security, best practices
-# Output: Prioritized action plan
-```
-
+**`/review [file/directory]`** - Code review with prioritized action plan
 **`/test [tdd] [pattern]`** - Test-driven development workflow
-```bash
-/test tdd "payment processing"
-# Creates: Test-first development cycle
-# Invokes: test-engineer agent for test creation
-```
-
 **`/fix [error|review|audit|all] [pattern]`** - Debug and apply fixes
-```bash
-/fix error "payment validation"
-# With Serena: Semantic error location and fixing
-# Applies: Review fixes or audit findings automatically
-```
-
 **`/prepare-review [focus]`** - Package codebase for external code review
-```bash
-/prepare-review "API authentication"
-# Creates: Token-efficient RepoMix package (<100k tokens)
-# Output: .claude/external_reviews/YYYY-MM-DD-HHMM/review_package.md
-# Uses: Sequential Thinking for intelligent file selection
-```
-
 **`/docs fetch|search|generate [args]`** - Documentation operations
-```bash
-/docs fetch stripe    # Fetch external library docs
-/docs search "auth"   # Search all documentation
-/docs generate        # Generate project docs
-```
-
 **`/git commit|pr|issue [args]`** - Unified git operations
-```bash
-/git commit -m "feat: Add payment processing"
-/git pr --title "Payment integration"
-/git issue #123      # Work on specific issue
-```
 
 ---
 
 ## System & Setup Commands
 
 **`/setup:python`** - Initialize Python project with Claude Code framework
-```bash
-/setup:python
-# Creates: .claude/ structure, settings.json, enables core plugins
-# Configures: pytest, ruff, mypy integration
-```
-
 **`/setup:javascript`** - Initialize JavaScript/TypeScript project
-```bash
-/setup:javascript
-# Creates: .claude/ structure, settings.json
-# Configures: ESLint, TypeScript, Jest integration
-```
-
-**`/setup:existing`** - Add Claude Code to existing project
-```bash
-/setup:existing
-# Analyzes: Current project structure and tooling
-# Creates: Minimal .claude/ configuration
-```
-
-**`/audit [--framework|--tools|--fix]`** - Framework compliance validation
-```bash
-/audit --framework
-# Validates: Plugin setup, manifest schemas, command structure
-```
-
-**`/cleanup [--dry-run|--auto] [root|tests|reports|work|all]`** - Clean up generated clutter
-```bash
-/cleanup --dry-run all
-# Identifies: Duplicate docs, orphaned files, old artifacts
-# Consolidates: Documentation into proper structure
-```
-
+**`/setup:existing`** - Add Claude Code framework to existing project
+**`/audit`** - Framework compliance validation
+**`/cleanup [--dry-run|--auto]`** - Clean up generated clutter
 **`/system:status [verbose]`** - Current project and task status
-```bash
-/system:status
-# Shows: Active work unit, task progress, git status, memory usage
-```
+**`/deck [config.yaml]`** - Generate consulting presentation deck
 
 ---
 
@@ -284,12 +179,11 @@ continue from .claude/transitions/2025-11-15/223452.md
 
 **1. Commands not appearing**
 
-**Problem**: After adding to `.claude/settings.json`, commands don't show up.
+After adding to `.claude/settings.json`, commands don't show up.
 
-**Solution**:
 ```bash
 # Restart Claude Code completely
-# In VS Code: Cmd/Ctrl+Shift+P → "Claude Code: Restart"
+# In VS Code: Cmd/Ctrl+Shift+P -> "Claude Code: Restart"
 
 # Verify plugin path is correct
 ls /path/to/claude-code-toolkit/plugins/workflow/commands/
@@ -298,129 +192,35 @@ ls /path/to/claude-code-toolkit/plugins/workflow/commands/
 
 **2. Plugin manifest validation errors**
 
-**Problem**: Plugins fail to load silently with no error message.
+Plugins fail to load silently with no error message.
 
-**Solution**:
 ```bash
 # Validate each plugin manifest
 cd /path/to/claude-code-toolkit/plugins
 for plugin in */; do
   echo "Validating $plugin..."
-  jq empty "$plugin/.claude-plugin/plugin.json" && echo "✅ $plugin" || echo "❌ $plugin"
+  jq empty "$plugin/.claude-plugin/plugin.json" && echo "OK" || echo "INVALID"
 done
 ```
 
 **3. Commands execute but do nothing**
 
-**Problem**: Commands run but don't create expected files or output.
-
-**Solution**: Commands execute in **project directory**, not in `~/.claude/`. Ensure you're in correct directory:
+Commands run in **project directory**, not `~/.claude/`. Ensure you're in the correct directory:
 ```bash
 pwd  # Should be your project root, not ~/.claude/
 ```
 
 **4. Context perception issues**
 
-**Problem**: Claude says "64% usage" but quality is degrading.
+Claude says "64% usage" but quality is degrading.
 
-**Solution**: **Always handoff at 70% perceived usage**. Actual usage is ~30% higher. By 85% actual (64% shown), hallucinations begin.
-
-```bash
-# Check actual context usage:
-/context  # Shows real token breakdown
-
-# Create handoff proactively:
-/handoff
-```
+**Always handoff at 70% perceived usage.** Actual usage is ~30% higher. By 85% actual (64% shown), hallucinations begin.
 
 **5. /continue doesn't find latest transition**
 
-**Problem**: After `/handoff` and `/clear`, running "continue" doesn't load transition.
-
-**Solution**: Claude Code may ignore the continue command and check running processes first (internal command structure). Use explicit path:
+Claude Code may ignore the continue command and check running processes first. Use explicit path:
 ```bash
-# Copy the transition file path from /handoff output
 continue from .claude/transitions/2025-11-15/223452.md
-```
-
-**6. Work units in wrong location**
-
-**Problem**: Work units created in `~/.claude/work/` instead of project.
-
-**Solution**: Ensure project has `.claude/` directory:
-```bash
-# Initialize if missing
-/setup:existing
-
-# Verify structure
-ls .claude/work/
-# Should show: 2025-11-XX_NN_description/ directories
-```
-
----
-
-## Per-Project Plugin Selection
-
-Different projects enable different plugin combinations:
-
-**Book project**:
-```json
-{
-  "enabledPlugins": {
-    "system@local": true,
-    "workflow@local": true,
-    "development@local": true,
-    "transition@local": true,
-    "memory@local": true,
-    "ml3t-researcher@local": true,
-    "ml3t-coauthor@local": true,
-    "writing-skills@local": true
-  }
-}
-```
-
-**Quant/Trading project**:
-```json
-{
-  "enabledPlugins": {
-    "system@local": true,
-    "workflow@local": true,
-    "development@local": true,
-    "transition@local": true,
-    "memory@local": true,
-    "quant@local": true
-  }
-}
-```
-
-**Web development project**:
-```json
-{
-  "enabledPlugins": {
-    "setup@local": true,
-    "system@local": true,
-    "workflow@local": true,
-    "development@local": true,
-    "transition@local": true,
-    "memory@local": true,
-    "web-development@local": true
-  }
-}
-```
-
-**Content/Marketing project**:
-```json
-{
-  "enabledPlugins": {
-    "system@local": true,
-    "workflow@local": true,
-    "development@local": true,
-    "transition@local": true,
-    "memory@local": true,
-    "content-marketing@local": true,
-    "writing-skills@local": true
-  }
-}
 ```
 
 ---
@@ -429,131 +229,47 @@ Different projects enable different plugin combinations:
 
 ### 1. Handoff at 70% Perceived Usage
 
-**Problem**: Context perception is ~30% off. Claude shows "64%" when actual is 92%.
-
-**Solution**: Create `/handoff` at 70% perceived usage (roughly 85% actual). Quality degrades before Claude realizes—by the time you notice issues, hallucinations have already entered output.
-
-**Impact**: Maintained quality across 24,836-word technical report with zero hallucinations.
+Context perception is ~30% off. Claude shows "64%" when actual is 92%. Create `/handoff` at 70% perceived usage (roughly 85% actual). Quality degrades before Claude realizes.
 
 ### 2. Clean Background Processes Before Handoff
 
-**Problem**: `/continue` loses focus when 11+ background processes create system reminders.
-
-**Solution**: Kill all background processes before creating handoff. Clean environment enables reliable continuation.
+`/continue` loses focus when 11+ background processes create system reminders. Kill all background processes before creating handoff.
 
 ### 3. Embrace Duplication When Execution Context Requires It
 
-**Problem**: Commands execute in project directory, not `~/.claude/`. Cannot source external utilities.
-
-**Solution**: Copy utilities inline to each command. Duplication is not a bug—it's the price of functionality.
-
-**Rationale**: We spent 8-12 hours building sophisticated shared utilities. Usage: **zero**. Working duplicated code beats elegant broken abstractions.
+Commands execute in project directory, not `~/.claude/`. Cannot source external utilities. Copy utilities inline to each command. We spent 8-12 hours building sophisticated shared utilities. Usage: **zero**. Working duplicated code beats elegant broken abstractions.
 
 ### 4. Fact Manifests Prevent Hallucinations
 
-**Problem**: Agents fabricate plausible details (names, dates, metrics) without verification.
-
-**Solution**: Track every quantitative claim to source file and line number. Run section checkpoints every 1,500-2,000 words.
-
-**Impact**: Caught 1 hallucination during checkpoints before it contaminated 24,836-word final output.
+Agents fabricate plausible details (names, dates, metrics) without verification. Track every quantitative claim to source file and line number. Run section checkpoints every 1,500-2,000 words.
 
 ### 5. Schema Validation Matters
 
-**Problem**: Invalid `plugin.json` breaks command loading silently. No error messages.
+Invalid `plugin.json` breaks command loading silently. No error messages. We broke 13 projects simultaneously with invalid schema. **Always validate manifests.**
 
-**Solution**: Validate schema before shipping:
 ```bash
-jq empty .claude-plugin/plugin.json && echo "✅ Valid" || echo "❌ Invalid"
+jq empty .claude-plugin/plugin.json && echo "Valid" || echo "Invalid"
 ```
-
-**Lesson**: We broke 13 projects simultaneously with invalid schema. Spent 3+ hours trial-and-error before reading docs. **Always validate manifests.**
-
----
-
-## Production Use Cases
-
-### ML4T Textbook (25 Chapters, 6 Months)
-
-**Challenge**: Write technical book with code examples, academic citations, and consistent learning objectives
-
-**Plugins Used**:
-- `workflow` - Systematic chapter development
-- `ml3t-researcher` - Literature review (semantic search over 79,957 indexed papers)
-- `ml3t-coauthor` - Learning objective validation
-- `memory` - Context management across 25 parallel chapters
-
-**Results**:
-- Literature review time: 2.5 hours vs 8-12 hours manual (67-75% reduction)
-- Citation accuracy: 92% with semantic search
-- Handoff discipline prevented cross-contamination between chapters
-
-### Automation Discovery Whitepaper (24,836 Words)
-
-**Challenge**: Produce publication-quality technical content without hallucinations
-
-**Plugins Used**:
-- `workflow` - Section-by-section systematic drafting
-- `memory` - Handoffs at 70% perceived usage (before quality degradation)
-- `reports` - Fact manifest tracking and section checkpoints
-
-**Results**:
-- Production time: 40 hours vs 100-120 manual (60-67% reduction)
-- **Zero hallucinations in final output** (fact manifest caught issues at checkpoints)
-- All metrics exact (76.4% not "~75%", maintained precision throughout)
-
-### Plugin Framework Development (This Repo, 6 Months)
-
-**Challenge**: Build production-ready plugin system for Claude Code
-
-**Plugins Used**:
-- `workflow` - Feature development
-- `development` - Code review and testing
-- `memory` - Context management during rapid iteration
-
-**Results**:
-- 13 plugins shipped
-- Testing infrastructure complete
-- Used daily in production across multiple projects
 
 ---
 
 ## When Claude Code Excels
 
-✅ Multi-file coordinated refactoring
-✅ Systematic workflow automation (explore → plan → next → ship)
-✅ Content production with verification (fact manifests + checkpoints)
-✅ Domain-specific work with specialized plugins
-✅ Long-form technical writing (with handoff discipline)
-
-**Real gains**: 30-40% feature development reduction, 60-67% content production reduction, 67-75% literature review reduction with researcher plugin.
+- Multi-file coordinated refactoring
+- Systematic workflow automation (explore -> plan -> next -> ship)
+- Content production with verification (fact manifests + checkpoints)
+- Long-form technical writing (with handoff discipline)
 
 ---
 
 ## When Claude Code Struggles
 
-❌ Real-time systems (no persistent connections)
-❌ Background monitoring (stateless execution model)
-❌ One-off simple tasks (overhead not worth it)
-❌ GUI applications (terminal-only)
+- Real-time systems (no persistent connections)
+- Background monitoring (stateless execution model)
+- One-off simple tasks (overhead not worth it)
+- GUI applications (terminal-only)
 
-**Work within constraints**: Context limits require handoffs. Hallucination risks require systematic verification. Execution context requires duplication. Don't fight the framework—build guardrails that work within it.
-
----
-
-## ROI Reality
-
-**Investment**:
-- Learning curve: 2-4 weeks to productivity
-- Setup per project: 30-60 minutes (plugin activation, memory files)
-- Ongoing discipline: 10-15% overhead (handoffs, checkpoints, verification)
-
-**Returns**:
-- 30-40% feature development reduction
-- 60-67% content production reduction
-- 67-75% literature review reduction with researcher plugin
-- Overall: 2-5x productivity gain for systematic users when discipline maintained
-
-**The framework doesn't eliminate effort—it channels effort into systematic verification that prevents expensive mistakes.**
+Work within constraints: context limits require handoffs, hallucination risks require verification, execution context requires duplication.
 
 ---
 
@@ -565,9 +281,9 @@ jq empty .claude-plugin/plugin.json && echo "✅ Valid" || echo "❌ Invalid"
 plugin-name/
 ├── .claude-plugin/
 │   └── plugin.json          # Manifest (name, version, author, commands)
-├── commands/                # Slash commands at ROOT
+├── commands/                # Slash commands
 │   └── command-name.md
-├── agents/                  # Specialized agents at ROOT
+├── agents/                  # Specialized agents
 │   └── agent-name.md
 ├── hooks/                   # Event handlers (optional)
 │   └── hook-name.sh
@@ -585,21 +301,8 @@ plugin-name/
 
 MIT License - See [LICENSE](LICENSE) file for details.
 
-Built by the Applied AI team over 6 months of production use.
-
 **Repository**: [github.com/pandashark/claude-code-toolkit](https://github.com/pandashark/claude-code-toolkit)
 
 ---
 
-## Support
-
-For questions or issues:
-1. Check troubleshooting section above
-2. Review plugin-specific README files
-3. Contact the Applied AI team
-
----
-
 **Use this framework. Build on our lessons. Avoid our mistakes.**
-
-*Last updated: November 2025 | v1.2.0 | 13 active plugins*

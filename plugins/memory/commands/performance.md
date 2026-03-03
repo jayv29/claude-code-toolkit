@@ -1,5 +1,4 @@
 ---
-title: performance
 aliases: [metrics, usage, cost]
 description: View token usage and performance metrics
 allowed-tools: [Bash]

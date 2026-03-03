@@ -59,7 +59,6 @@ When handling commit operations:
 1. Stage appropriate files if needed
 2. Generate conventional commit message if not provided
 3. Execute git commit with proper formatting
-4. Include Claude Code attribution
 
 ## Phase 3: Execute Pull Request Workflow
 

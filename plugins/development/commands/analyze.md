@@ -1,5 +1,5 @@
 ---
-allowed-tools: [Read, Write, Grep, Bash, LS, Task, mcp__sequential-thinking__sequentialthinking, mcp__serena__find_symbol, mcp__serena__search_for_pattern, mcp__serena__get_symbols_overview, mcp__serena__find_referencing_symbols]
+allowed-tools: [Read, Write, Grep, Bash, Task, mcp__sequential-thinking__sequentialthinking, mcp__serena__find_symbol, mcp__serena__search_for_pattern, mcp__serena__get_symbols_overview, mcp__serena__find_referencing_symbols]
 argument-hint: "[focus_area | @doc] [--with-thinking] [--semantic]"
 description: "Analyze project structure and architecture"
 ---

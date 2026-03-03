@@ -263,8 +263,6 @@ The toolkit is organized into **six plugins**, each addressing a distinct aspect
 
 ```
 claude-code-toolkit/
-├── commands/              # Global commands (install to ~/.claude/commands/)
-│   └── setup-toolkit.md   # Bootstrap command for new projects
 ├── plugins/               # 6 plugins (28 commands)
 │   ├── workflow/          # Task lifecycle (6 commands)
 │   ├── memory/            # Knowledge persistence (5 commands)
@@ -347,19 +345,22 @@ All commands are **stateless markdown files** that execute in the project direct
 git clone https://github.com/applied-artificial-intelligence/claude-code-toolkit.git
 cd claude-code-toolkit
 
-# Install the setup command globally (one-time)
-cp commands/setup-toolkit.md ~/.claude/commands/
+# In ANY project, add the toolkit as a plugin marketplace:
+# Add to your project's .claude/settings.json:
+{
+  "plugins": {
+    "marketplaces": [
+      { "name": "claude-code-toolkit", "path": "/path/to/claude-code-toolkit/plugins" }
+    ]
+  }
+}
 
-# Now in ANY project, start Claude Code and run:
+# Start Claude Code, then run setup:
 claude
-/setup-toolkit
+/setup:existing
 ```
 
-The `/setup-toolkit` command works in any project directory—before any plugins are installed. It:
-- Detects your project type (Python, JavaScript, web, etc.)
-- Asks which plugins and MCP servers you want
-- Creates `.claude/settings.json` with proper configuration
-- Sets up the plugin marketplace connection
+The `/setup:existing` command auto-detects your project type and configures plugins, MCP servers, and settings.
 
 ### Manual Configuration
 
