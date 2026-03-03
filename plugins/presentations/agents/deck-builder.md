@@ -1,7 +1,7 @@
 ---
 name: deck-builder
 description: Consulting presentation generation specialist encoding McKinsey/Bain methodology with quality validation
-tools: Read, Write, Glob, Grep
+tools: [Read, Write, Glob, Grep]
 ---
 
 # Deck Builder Agent
