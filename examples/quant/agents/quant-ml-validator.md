@@ -1,7 +1,7 @@
 ---
-title: quant-ml-validator
+name: quant-ml-validator
 description: Validates data integrity, feature engineering, and model training to prevent look-ahead bias and survivorship errors
-tools: [Read, Grep, Write, Serena]
+tools: [Read, Grep, Write, Edit, mcp__serena__find_symbol, mcp__serena__search_for_pattern, mcp__serena__get_symbols_overview, mcp__serena__find_referencing_symbols]
 ---
 
 # quant-ml-validator

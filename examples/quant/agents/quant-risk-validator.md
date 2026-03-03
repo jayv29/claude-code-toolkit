@@ -1,7 +1,7 @@
 ---
-title: quant-risk-validator
+name: quant-risk-validator
 description: Validates risk controls, position sizing, and production safety mechanisms for deployment readiness
-tools: [Read, Grep, Write, Serena]
+tools: [Read, Grep, Write, Edit, mcp__serena__find_symbol, mcp__serena__search_for_pattern, mcp__serena__get_symbols_overview, mcp__serena__find_referencing_symbols]
 ---
 
 # quant-risk-validator

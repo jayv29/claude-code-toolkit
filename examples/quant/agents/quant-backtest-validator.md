@@ -1,7 +1,7 @@
 ---
-title: quant-backtest-validator
+name: quant-backtest-validator
 description: Validates backtesting execution realism, transaction costs, and market microstructure modeling
-tools: [Read, Grep, Write]
+tools: [Read, Grep, Write, Edit]
 ---
 
 # quant-backtest-validator
