@@ -11,6 +11,13 @@ Systematic cleanup of stale, obsolete, or incorrect memory entries.
 
 **Input**: $ARGUMENTS
 
+
+## Scope
+
+**This command handles memory-specific garbage collection** — stale context entries, outdated learnings, and obsolete memory files in `.claude/memory/`.
+
+**For general project cleanup** (misplaced files, test scripts, build artifacts), use `/system:cleanup` instead. See [cleanup documentation](../../system/commands/cleanup.md) for details.
+
 ## Philosophy: Removal Without Guilt
 
 Memory should reflect CURRENT reality, not history. Remove entries proven wrong, superseded, or obsolete. Archive if historical value exists.

@@ -5,6 +5,13 @@ allowed-tools: [Bash, Read, Write, Glob, MultiEdit]
 argument-hint: "[--dry-run | --auto | root | tests | reports | work | all]"
 ---
 
+
+## Scope
+
+**This command handles Claude-generated project clutter** — misplaced files, test scripts, and documentation proliferation from development sessions.
+
+**For memory-specific cleanup** (stale context, outdated learnings), use `/memory:memory-gc` instead. See [memory-gc documentation](../../memory/commands/memory-gc.md) for details.
+
 # Smart Project Cleanup
 
 Clean up clutter from Claude development sessions.
